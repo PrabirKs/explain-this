@@ -1,0 +1,38 @@
+{
+  "name": "explain-this",
+  "version": "1.0.1",
+  "description": "Print the current project's directory tree and copy it to the clipboard.",
+  "bin": {
+    "explain-this": "index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "directory-tree",
+    "tree",
+    "clipboard",
+    "cli",
+    "developer-tools",
+    "project-structure"
+  ],
+  "author": "Prabir Sahoo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prabirks/explain-this.git"
+  },
+  "homepage": "https://github.com/prabirks/explain-this#readme",
+  "bugs": {
+    "url": "https://github.com/prabirks/explain-this/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "clipboardy": "^4.0.0",
+    "explain-this": "^1.0.1"
+  }
+}

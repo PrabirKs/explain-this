@@ -1,0 +1,42 @@
+# explain-this
+
+A simple CLI tool that prints your project's directory structure and automatically copies it to your clipboard.
+
+## Installation
+
+```bash
+npm install -g explain-this
+```
+
+## Usage
+
+```bash
+explain-this
+```
+
+## Features
+
+- 🌳 Prints a clean directory tree
+- 📋 Copies the output to your clipboard
+- 🚫 Ignores common folders:
+  - node_modules
+  - .git
+  - dist
+  - build
+  - coverage
+
+## Example
+
+```text
+my-project
+├── src
+│   ├── components
+│   ├── pages
+│   └── utils
+├── package.json
+└── README.md
+```
+
+## License
+
+MIT
