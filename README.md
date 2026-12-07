@@ -18,6 +18,7 @@ explain-this
 
 - 🌳 Prints a clean directory tree
 - 📋 Copies the output to your clipboard
+- 🙈 Respects `.gitignore` rules in the root directory
 - 🚫 Ignores common folders:
   - node_modules
   - .git
