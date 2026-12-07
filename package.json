@@ -2,10 +2,16 @@
   "name": "explain-this",
   "version": "1.0.1",
   "description": "Print the current project's directory tree and copy it to the clipboard.",
+  "main": "index.js",
   "bin": {
-    "explain-this": "index.js"
+    "explain-this": "bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
   },
   "files": [
+    "bin",
+    "src",
     "index.js",
     "README.md",
     "LICENSE"
