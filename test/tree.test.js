@@ -72,3 +72,33 @@ test("buildTree works normally when no .gitignore exists", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("buildTree includes .gitignore entries when all is true", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tree-all-"));
+  try {
+    fs.mkdirSync(path.join(tmpDir, "logs"), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, "node_modules/pkg"), { recursive: true });
+
+    fs.writeFileSync(path.join(tmpDir, ".gitignore"), ["*.log", "temp.txt"].join("\n"));
+    fs.writeFileSync(path.join(tmpDir, "logs/error.log"), "");
+    fs.writeFileSync(path.join(tmpDir, "temp.txt"), "");
+    fs.writeFileSync(path.join(tmpDir, "README.md"), "");
+
+    const output = buildTree(tmpDir, { all: true });
+    const rootName = path.basename(tmpDir);
+
+    assert.equal(
+      output,
+      [
+        rootName,
+        "├── logs",
+        "│   └── error.log",
+        "├── .gitignore",
+        "├── README.md",
+        "└── temp.txt",
+      ].join("\n")
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

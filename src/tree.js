@@ -53,12 +53,12 @@ function walkDirectory(dir, rootDir, gitignoreRules, excludes, prefix, output) {
 /**
  * Build the formatted directory tree string for rootDir.
  * @param {string} [rootDir=process.cwd()]
- * @param {{ excludes?: Set<string> }} [options]
+ * @param {{ excludes?: Set<string>, all?: boolean }} [options]
  * @returns {string}
  */
 function buildTree(rootDir = process.cwd(), options = {}) {
   const excludes = options.excludes || DEFAULT_EXCLUDES;
-  const gitignoreRules = loadGitignoreRules(rootDir);
+  const gitignoreRules = options.all ? [] : loadGitignoreRules(rootDir);
   const output = [path.basename(rootDir)];
 
   walkDirectory(rootDir, rootDir, gitignoreRules, excludes, "", output);

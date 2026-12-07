@@ -14,6 +14,12 @@ npm install -g explain-this
 explain-this
 ```
 
+To include files and folders listed in `.gitignore`:
+
+```bash
+explain-this --all
+```
+
 ## Features
 
 - 🌳 Prints a clean directory tree

@@ -4,7 +4,9 @@ const { buildTree } = require("../src/tree");
 const { copyToClipboard } = require("../src/clipboard");
 
 async function main() {
-  const result = buildTree(process.cwd());
+  const args = process.argv.slice(2);
+  const all = args.includes("--all");
+  const result = buildTree(process.cwd(), { all });
 
   console.log(result);
 
