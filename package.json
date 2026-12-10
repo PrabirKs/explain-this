@@ -1,6 +1,6 @@
 {
   "name": "explain-this",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Print the current project's directory tree and copy it to the clipboard.",
   "main": "index.js",
   "bin": {
