@@ -6,7 +6,8 @@ const { copyToClipboard } = require("../src/clipboard");
 async function main() {
   const args = process.argv.slice(2);
   const all = args.includes("--all");
-  const result = buildTree(process.cwd(), { all });
+  const size = args.includes("--size");
+  const result = buildTree(process.cwd(), { all, size });
 
   console.log(result);
 

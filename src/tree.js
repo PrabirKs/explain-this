@@ -9,15 +9,57 @@ const DEFAULT_EXCLUDES = new Set([
 ]);
 
 /**
+ * Format a byte count into a human-readable size string (e.g., "512 b", "2 kb").
+ * @param {number} bytes
+ * @returns {string}
+ */
+function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} b`;
+  const units = ["kb", "mb", "gb", "tb"];
+  let value = bytes / 1024;
+  let unitIndex = 0;
+
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${Number(value.toFixed(1))} ${units[unitIndex]}`;
+}
+
+/**
+ * Safely read a file's size in bytes, returning undefined if stat fails.
+ * @param {string} filePath
+ * @returns {number | undefined}
+ */
+function getFileSize(filePath) {
+  try {
+    return fs.statSync(filePath).size;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Recursively collect formatted tree lines for a directory.
  * @param {string} dir
  * @param {string} rootDir
  * @param {Array} gitignoreRules
  * @param {Set<string>} excludes
+ * @param {boolean} showSize
  * @param {string} prefix
  * @param {string[]} output
+ * @returns {number} Total byte size of included entries in dir
  */
-function walkDirectory(dir, rootDir, gitignoreRules, excludes, prefix, output) {
+function walkDirectory(
+  dir,
+  rootDir,
+  gitignoreRules,
+  excludes,
+  showSize,
+  prefix,
+  output
+) {
   const items = fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((item) => {
@@ -32,38 +74,69 @@ function walkDirectory(dir, rootDir, gitignoreRules, excludes, prefix, output) {
       return a.name.localeCompare(b.name);
     });
 
+  let totalBytes = 0;
+
   items.forEach((item, index) => {
     const last = index === items.length - 1;
-
-    output.push(`${prefix}${last ? "└── " : "├── "}${item.name}`);
+    const connector = last ? "└── " : "├── ";
+    const fullPath = path.join(dir, item.name);
 
     if (item.isDirectory()) {
-      walkDirectory(
-        path.join(dir, item.name),
+      const childLines = [];
+      const dirBytes = walkDirectory(
+        fullPath,
         rootDir,
         gitignoreRules,
         excludes,
+        showSize,
         prefix + (last ? "    " : "│   "),
-        output
+        childLines
       );
+      totalBytes += dirBytes;
+      const label = showSize
+        ? `${item.name} (${formatSize(dirBytes)})`
+        : item.name;
+      output.push(`${prefix}${connector}${label}`);
+      output.push(...childLines);
+    } else {
+      const fileBytes = showSize ? getFileSize(fullPath) : 0;
+      totalBytes += fileBytes ?? 0;
+      const sizeLabel =
+        fileBytes === undefined ? "undefined" : formatSize(fileBytes);
+      const label = showSize ? `${item.name} (${sizeLabel})` : item.name;
+      output.push(`${prefix}${connector}${label}`);
     }
   });
+
+  return totalBytes;
 }
 
 /**
  * Build the formatted directory tree string for rootDir.
  * @param {string} [rootDir=process.cwd()]
- * @param {{ excludes?: Set<string>, all?: boolean }} [options]
+ * @param {{ excludes?: Set<string>, all?: boolean, size?: boolean }} [options]
  * @returns {string}
  */
 function buildTree(rootDir = process.cwd(), options = {}) {
   const excludes = options.excludes || DEFAULT_EXCLUDES;
+  const showSize = Boolean(options.size);
   const gitignoreRules = options.all ? [] : loadGitignoreRules(rootDir);
-  const output = [path.basename(rootDir)];
+  const childLines = [];
 
-  walkDirectory(rootDir, rootDir, gitignoreRules, excludes, "", output);
+  const totalBytes = walkDirectory(
+    rootDir,
+    rootDir,
+    gitignoreRules,
+    excludes,
+    showSize,
+    "",
+    childLines
+  );
 
-  return output.join("\n");
+  const rootName = path.basename(rootDir);
+  const rootLabel = showSize ? `${rootName} (${formatSize(totalBytes)})` : rootName;
+
+  return [rootLabel, ...childLines].join("\n");
 }
 
 module.exports = {
