@@ -20,6 +20,12 @@ To include files and folders listed in `.gitignore`:
 explain-this --all
 ```
 
+To display file and folder sizes:
+
+```bash
+explain-this --size
+```
+
 ## Features
 
 - Prints a clean directory tree
@@ -41,6 +47,10 @@ my-project
 ├── package.json
 └── README.md
 ```
+
+## Author
+
+Prabira Kumar Sahoo — [pkxsahoo@gmail.com](mailto:pkxsahoo@gmail.com)
 
 ## License
 
